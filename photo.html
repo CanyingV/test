@@ -329,58 +329,45 @@
     let isHoveringImage = false;
     let lastMouseX, lastMouseY;
 
-    // 演示图片
-    let imagesList = [
-        'http://img.netbian.com/file/2016/0912/603a64a63e27b0c1f2b266323849d621.jpg',
-        'http://img.netbian.com/file/2016/1019/76ce5f3c101335a7ccdc3dbb0caa4475.jpg',
-        'http://img.netbian.com/file/2025/1120/223927IuRKs.jpg',
-        'http://img.netbian.com/file/2019/0212/8244baf212e210ce647ec4f2cc1e5faa.jpg',
-        'http://img.netbian.com/file/2016/1123/4c64b7683cc80635171ccdd58c1ccd99.jpg',
-        'http://img.netbian.com/file/2017/1126/e4d0b27b0502a66fec29fb3759f94d30.jpg',
-        'http://img.netbian.com/file/20150421/293c313b8fa146103268630df0b7d8cc.jpg',
-        'http://img.netbian.com/file/2016/0416/56b8adbbc0706fc689e69cb506ee5684.jpg',
-        'http://img.netbian.com/file/2020/1028/c17345a23b00d07044d835c193d10a49.jpg',
-        'http://img.netbian.com/file/20120515/74526f4fcd102c52e4340af77fd57350.jpg',
-        'http://img.netbian.com/file/2016/0703/dc97ac11c480a38f5ecf2d783b798892.jpg',
-        'http://img.netbian.com/file/2016/0220/421f873562fd664ca5131a98bbb0f8de.jpg',
-        'http://img.netbian.com/file/20150513/5aba4a0e43d31869f90c7d34e48d99b2.jpg',
-        'http://img.netbian.com/file/2017/0213/f22a57665f96442750f1dd148db97920.jpg',
-        'http://img.netbian.com/file/2018/0604/09709b9b000be735810f8212bde4c1b3.jpg',
-        'http://img.netbian.com/file/20141001/d584dd83bfa0b6d9eae581dff463e98b.jpg',
-        'http://img.netbian.com/file/2016/0813/bb9a8a1eb0c8653383704956caf34cab.jpg',
-        'http://img.netbian.com/file/2015/1229/730e683f55429766e0196920da057d82.jpg',
-        'http://img.netbian.com/file/2025/1030/231339qm4Jh.jpg',
-        'http://img.netbian.com/file/2019/0120/8ea1910aba2a34c51d5aa13fc6f9a6b0.jpg',
-        'http://img.netbian.com/file/2017/1114/dea8dd861fb130f55ff85e2e50cd245a.jpg',
-        'http://img.netbian.com/file/2015/0824/783ae7d163d12a86b99acf8d91e41ceb.jpg',
-        'http://img.netbian.com/file/2016/1122/746f7595c90ea27f2a979c00361e078b.jpg',
-        'http://img.netbian.com/file/2016/0616/abfa9bc45956d7117490524f88fdd870.jpg',
-        'http://img.netbian.com/file/2017/0501/2a4f8e7018a929a63ee5fb28b6d18cf4.jpg',
-        'http://img.netbian.com/file/2018/0511/ae30dc129582477a26159e64e7b803e6.jpg',
-        'http://img.netbian.com/file/2015/1224/56dcf8247f9bb568b40e4d5d0cf5177b.jpg',
-        'http://img.netbian.com/file/20130528/c17d923c1de34445ec67a3525c8b93b9.jpg',
-        'http://img.netbian.com/file/2017/0329/f432de9e18c8424ba659fb2ae81bd466.jpg',
-        'http://img.netbian.com/file/2016/1013/2432c9b8c737717bafa22092a945f123.jpg',
-        'http://img.netbian.com/file/2015/1027/f0cde1b59508c61af649e5365c531735.jpg',
-        'http://img.netbian.com/file/2016/1117/7261d58642cc00f40af5f76d41faec0a.jpg',
-        'http://img.netbian.com/file/2016/1113/ba0a83f51d8cd6e2c45438d18b9f9edf.jpg',
-        'http://img.netbian.com/file/2018/1105/eb160f2485238f01717ad89a2343b827.jpg',
-        'http://img.netbian.com/file/2017/0314/a3a5120f8c606aca7e504ebce9d5052b.jpg',
-        'http://img.netbian.com/file/2015/0806/1209b2d287effd4760aa7f8b4fe747b3.jpg',
-        'http://img.netbian.com/file/20150324/b339304a59c0df5c3c3d0d6e0ab7761a.jpg',
-        'http://img.netbian.com/file/2015/1019/fd9af0f4de2afd55fc2f288a2dd5e41c.jpg',
-        'http://img.netbian.com/file/20150115/7784d3a61de5e552049941d4ffa559c6.jpg',
-        'http://img.netbian.com/file/2016/0411/66a78e455877d38c623bc3dfde8a3cda.jpg',
-        'http://img.netbian.com/file/20150505/b7850fbc55526f62aa7858ff2f97e3ef.jpg',
-        'http://img.netbian.com/file/20141114/4e5e8253a209e57d9734f25a2be2ebe2.jpg',
-        'http://img.netbian.com/file/2015/0703/e619f107460ec45d1ab2898927fbf874.jpg',
-        'http://img.netbian.com/file/2016/0922/a57e1dc92b6c1fe7287dd6579026103f.jpg',
-        'http://img.netbian.com/file/2015/1009/479dc2b583055fd1ade6fe3007a0e034.jpg',
-        'http://img.netbian.com/file/2017/0112/d117eb2944493898dd0f24df1e21e84d.jpg',
-        'http://img.netbian.com/file/2016/0109/712165417504141a7d59960ccd241a8b.jpg',
-        'http://img.netbian.com/file/2018/0228/03380bf5c5c303da70ed6738aecb2d06.jpg',
-        'http://img.netbian.com/file/2018/0810/45d30c6591fc702987439347f480a426.jpg'
+    const API_BASE = 'https://v2.xxapi.cn/api/';
+    const PER_CATEGORY = 5; // 每个分类获取的图片数量
+
+    const CATEGORIES = [
+        { label: '美女',     path: 'meinvpic' },
+        { label: 'jk',       path: 'jk' },
+        { label: '黑丝',     path: 'baisi' },
+        { label: '白丝',     path: 'heisi' },
+        { label: 'PC美女',   path: 'pcmeinvpic' },
+        { label: '手机美女', path: 'wapmeinvpic' },
+        { label: '壁纸',     path: 'wallpaper' },
+        { label: '4K风景',   path: 'random4kPic?type=wallpaper' },
+        { label: '4K二次元', path: 'random4kPic?type=acg' },
+        { label: '二次元PC', path: 'randomAcgPic?type=pc' },
+        { label: '二次元手机',path: 'randomAcgPic?type=wap' },
+        { label: '头像',     path: 'head' },
     ];
+
+    let imagesList = [];
+
+    async function fetchImage(path) {
+        const resp = await fetch(API_BASE + path);
+        const json = await resp.json();
+        return (json.code === 200 && json.data) ? json.data : null;
+    }
+
+    async function loadImages() {
+        status.textContent = '加载图片中...';
+        const promises = CATEGORIES.flatMap(cat =>
+            Array.from({ length: PER_CATEGORY }, () => fetchImage(cat.path))
+        );
+        const results = await Promise.all(promises);
+        imagesList = results.filter(Boolean);
+        imagesList.sort(() => Math.random() - 0.5);
+        renderSphere(imagesList);
+        status.textContent = `已加载 ${imagesList.length} 张`;
+    }
+
+    loadImages();
 
 
     function renderSphere(images) {
@@ -457,7 +444,6 @@
         };
         reader.readAsDataURL(file);
     }
-    renderSphere(imagesList);
     animationLoop();
 
     backgroundInput.addEventListener('change', (e) => {
