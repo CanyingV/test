@@ -13,6 +13,7 @@
             color: #fff;
             min-height: 100vh;
             overflow-x: hidden;
+            overflow-anchor: none;
         }
 
         .grid {
@@ -174,33 +175,21 @@
         loading = true;
         loadingTip.style.display = '';
 
-        const skeletons = CATEGORIES.map(() => {
-            const skel = document.createElement('div');
-            skel.className = 'skeleton';
-            skel.style.height = (150 + Math.random() * 150) + 'px';
-            gridEl.appendChild(skel);
-            return skel;
-        });
-
         const results = await Promise.all(CATEGORIES.map(c => fetchImage(c.path)));
 
-        results.forEach((url, i) => {
-            const skel = skeletons[i];
-            if (url) {
-                const card = document.createElement('div');
-                card.className = 'card';
-                card.style.position = 'relative';
-                const img = document.createElement('img');
-                img.loading = 'lazy';
-                img.onload = () => img.classList.add('loaded');
-                img.onerror = () => card.remove();
-                img.src = url;
-                card.appendChild(img);
-                card.addEventListener('click', () => openLightbox(url));
-                gridEl.replaceChild(card, skel);
-            } else {
-                skel.remove();
-            }
+        results.forEach((url) => {
+            if (!url) return;
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.style.position = 'relative';
+            const img = document.createElement('img');
+            img.loading = 'lazy';
+            img.onload = () => img.classList.add('loaded');
+            img.onerror = () => card.remove();
+            img.src = url;
+            card.appendChild(img);
+            card.addEventListener('click', () => openLightbox(url));
+            gridEl.appendChild(card);
         });
 
         loading = false;
