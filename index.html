@@ -2,611 +2,245 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>相册</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>图片精选</title>
     <style>
-        :root {
-            --accent: #00f3ff;
-            --tile-size: 80px;
-        }
-
-        @media (max-width: 600px) {
-            :root {
-                --tile-size: 50px;
-            }
-
-            .controls {
-                top: 10px;
-                left: 10px;
-                padding: 6px 12px;
-                gap: 8px;
-                border-radius: 30px;
-            }
-
-            .btn-upload span {
-                font-size: 12px;
-            }
-
-            .tips {
-                font-size: 10px;
-                bottom: 10px;
-            }
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0f;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .grid {
+            padding: 12px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        @media (min-width: 768px) {
+            .grid { grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 16px; }
+        }
+
+        @media (min-width: 1200px) {
+            .grid { grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 20px; }
+        }
+
+        .card {
+            border-radius: 12px;
             overflow: hidden;
-            background-color: #020205;
-            color: white;
-            font-family: 'Segoe UI', sans-serif;
-            height: 100vh;
+            background: rgba(255, 255, 255, 0.04);
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            aspect-ratio: 3/4;
+        }
+
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: opacity 0.5s;
+            opacity: 0;
+        }
+
+        .card img.loaded { opacity: 1; }
+        .card:active img { transform: scale(0.97); }
+
+        .card .tag {
+            position: absolute;
+            bottom: 8px;
+            left: 8px;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            background: rgba(0, 0, 0, 0.6);
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .skeleton {
+            border-radius: 12px;
+            background: linear-gradient(110deg, rgba(255,255,255,0.04) 30%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 70%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            aspect-ratio: 3/4;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .loading-tip {
+            text-align: center;
+            padding: 20px;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 13px;
+        }
+
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
             display: flex;
             justify-content: center;
             align-items: center;
-            user-select: none;
-        }
-
-        /* --- Canvas 背景 --- */
-        #starCanvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1;
-        }
-
-        /* --- 顶部 UI --- */
-        .controls {
-            position: fixed;
-            top: 20px;
-            left: 20px;
-            z-index: 100;
-            display: flex;
-            gap: 15px;
-            align-items: center;
-            background: rgba(255, 255, 255, 0.05);
-            padding: 10px 20px;
-            border-radius: 50px;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            opacity: 0;
+            pointer-events: none;
             transition: opacity 0.3s;
         }
 
-        .controls:hover {
-            background: rgba(255, 255, 255, 0.1);
-        }
-
-        .btn-upload {
-            position: relative;
-            overflow: hidden;
-            color: var(--accent);
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 14px;
-            letter-spacing: 1px;
-        }
-
-        .btn-upload input[type=file] {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            opacity: 0;
-            cursor: pointer;
-        }
-
-        .tips {
-            position: fixed;
-            bottom: 20px;
-            width: 100%;
-            text-align: center;
-            color: rgba(255, 255, 255, 0.3);
-            font-size: 12px;
-            pointer-events: none;
-            letter-spacing: 2px;
-        }
-
-        /* --- 3D 舞台 --- */
-        .viewport {
-            width: 100%;
-            height: 100%;
-            perspective: 1200px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: grab;
-            touch-action: none;
-        }
-
-        .viewport:active {
-            cursor: grabbing;
-        }
-
-        /* 缩放层 */
-        .zoom-layer {
-            transform-style: preserve-3d;
-            transition: transform 0.1s ease-out;
-        }
-
-        /* 旋转层 */
-        .polyhedron {
-            position: relative;
-            transform-style: preserve-3d;
-        }
-
-        /* --- 照片图块 (修改为圆形) --- */
-        .tile {
-            position: absolute;
-            top: calc(-1 * var(--tile-size) / 2);
-            left: calc(-1 * var(--tile-size) / 2);
-            width: var(--tile-size);
-            height: var(--tile-size);
-
-            background-size: cover;
-            background-position: center;
-            background-color: rgba(255, 255, 255, 0.05);
-
-            /* 核心修改：圆形 */
-            border-radius: 50%;
-            backface-visibility: visible;
-
-            transition: border-color 0.3s, box-shadow 0.3s, filter 0.3s;
-        }
-
-        .tile:hover {
-            border-color: var(--accent);
-            box-shadow: 0 0 15px var(--accent), inset 0 0 10px rgba(0, 243, 255, 0.5); /* 增加内阴影模拟能量感 */
-            z-index: 1000;
-            filter: brightness(1.2);
-            /* 悬停不移动，保持稳定 */
-        }
-
-        /* --- Lightbox --- */
-        .lightbox {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.9);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 2000;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s ease;
-            backdrop-filter: blur(5px);
-        }
-
-        .lightbox.active {
-            opacity: 1;
-            pointer-events: all;
-        }
+        .lightbox.active { opacity: 1; pointer-events: all; }
 
         .lightbox img {
-            max-width: 90vw;
-            max-height: 90vh;
-            border: 1px solid #333;
-            /* Lightbox 图片也增加圆角，使其更统一 */
+            max-width: 95vw;
+            max-height: 92vh;
             border-radius: 8px;
-            box-shadow: 0 0 60px rgba(0, 243, 255, 0.15);
-            transform: scale(0.9);
-            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 0 60px rgba(0, 210, 255, 0.1);
+            transform: scale(0.92);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            object-fit: contain;
         }
 
-        .lightbox.active img {
-            transform: scale(1);
-        }
+        .lightbox.active img { transform: scale(1); }
 
+        .lightbox-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
     </style>
 </head>
 <body>
 
-<canvas id="starCanvas"></canvas>
-
-<div class="controls">
-    <div class="btn-upload">
-        <span>📂 添加图片</span>
-        <input type="file" id="folderInput" webkitdirectory directory multiple>
-    </div>
-    <div class="btn-upload btn-background">
-        <span>🌄 更改背景</span>
-        <input type="file" id="backgroundInput" accept="image/*">
-    </div>
-    <span id="status" style="font-size:12px; color:#888;">支持甩动惯性</span>
-</div>
-
-<div class="viewport" id="viewport">
-    <div class="zoom-layer" id="zoomLayer">
-        <div class="polyhedron" id="polyhedron"></div>
-    </div>
-</div>
-
-<div class="tips">滚轮缩放 · 拖拽甩动改变方向 · 悬停暂停</div>
+<div class="grid" id="grid"></div>
+<div class="loading-tip" id="loadingTip">加载中...</div>
 
 <div class="lightbox" id="lightbox">
-    <img src="" alt="Full Image" id="lightboxImg">
+    <button class="lightbox-close" id="lightboxClose">&times;</button>
+    <img src="" alt="" id="lightboxImg">
 </div>
 
 <script>
-    /* =========================================
-       PART 1: 星云背景 (视觉增强)
-       ========================================= */
-    const canvas = document.getElementById('starCanvas');
-    const ctx = canvas.getContext('2d');
-    let width, height;
-    const stars = [];
+    const API_BASE = 'https://v2.xxapi.cn/api/';
 
-    function resize() {
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = width;
-        canvas.height = height;
-    }
-
-    window.addEventListener('resize', resize);
-    resize();
-
-    class Star {
-        constructor() {
-            this.reset();
-        }
-
-        reset() {
-            this.x = Math.random() * width;
-            this.y = Math.random() * height;
-            this.z = Math.random() * 2;
-            this.size = Math.random() * 1.5;
-            this.opacity = Math.random();
-            this.speed = (Math.random() * 0.05 + 0.01) * (this.z + 0.5);
-            this.twinkle = Math.random() * 0.02;
-        }
-
-        update() {
-            this.y -= this.speed;
-            this.opacity += this.twinkle;
-            if (this.opacity > 1 || this.opacity < 0.2) this.twinkle = -this.twinkle;
-            if (this.y < 0) {
-                this.y = height;
-                this.x = Math.random() * width;
-            }
-        }
-
-        draw() {
-            ctx.beginPath();
-            ctx.arc(this.x, this.y, this.size * (this.z + 0.5), 0, Math.PI * 2);
-            // 使用更梦幻的蓝紫色调
-            ctx.fillStyle = `rgba(180, 220, 255, ${this.opacity})`;
-            ctx.fill();
-        }
-    }
-
-    for (let i = 0; i < 400; i++) stars.push(new Star());
-
-    function animateBackground() {
-        // 径向渐变背景，模拟深空光晕
-        const gradient = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, width);
-        gradient.addColorStop(0, '#0d1221');
-        gradient.addColorStop(0.5, '#050810');
-        gradient.addColorStop(1, '#000000');
-
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, width, height);
-
-        stars.forEach(s => {
-            s.update();
-            s.draw();
-        });
-        requestAnimationFrame(animateBackground);
-    }
-
-    animateBackground();
-
-
-    /* =========================================
-       PART 2: 3D 物理交互逻辑 (核心)
-       ========================================= */
-    const polyhedron = document.getElementById('polyhedron');
-    const zoomLayer = document.getElementById('zoomLayer');
-    const viewport = document.getElementById('viewport');
-    const lightbox = document.getElementById('lightbox');
-    const lightboxImg = document.getElementById('lightboxImg');
-    const status = document.getElementById('status');
-    const backgroundInput = document.getElementById('backgroundInput');
-    // --- 物理变量 ---
-    let currentScale = 1;
-    let rotX = -10;
-    let rotY = 0;
-
-    // 速度向量 (Velocity)
-    let vx = 0;    // X轴旋转速度 (对应鼠标上下拖动)
-    let vy = 0.2;  // Y轴旋转速度 (对应鼠标左右拖动，默认自转)
-
-    let isDragging = false;
-    let isHoveringImage = false;
-    let lastMouseX, lastMouseY;
-
-    // 演示图片
-    let imagesList = [
-        'http://img.netbian.com/file/2016/0912/603a64a63e27b0c1f2b266323849d621.jpg',
-        'http://img.netbian.com/file/2016/1019/76ce5f3c101335a7ccdc3dbb0caa4475.jpg',
-        'http://img.netbian.com/file/2025/1120/223927IuRKs.jpg',
-        'http://img.netbian.com/file/2019/0212/8244baf212e210ce647ec4f2cc1e5faa.jpg',
-        'http://img.netbian.com/file/2016/1123/4c64b7683cc80635171ccdd58c1ccd99.jpg',
-        'http://img.netbian.com/file/2017/1126/e4d0b27b0502a66fec29fb3759f94d30.jpg',
-        'http://img.netbian.com/file/20150421/293c313b8fa146103268630df0b7d8cc.jpg',
-        'http://img.netbian.com/file/2016/0416/56b8adbbc0706fc689e69cb506ee5684.jpg',
-        'http://img.netbian.com/file/2020/1028/c17345a23b00d07044d835c193d10a49.jpg',
-        'http://img.netbian.com/file/20120515/74526f4fcd102c52e4340af77fd57350.jpg',
-        'http://img.netbian.com/file/2016/0703/dc97ac11c480a38f5ecf2d783b798892.jpg',
-        'http://img.netbian.com/file/2016/0220/421f873562fd664ca5131a98bbb0f8de.jpg',
-        'http://img.netbian.com/file/20150513/5aba4a0e43d31869f90c7d34e48d99b2.jpg',
-        'http://img.netbian.com/file/2017/0213/f22a57665f96442750f1dd148db97920.jpg',
-        'http://img.netbian.com/file/2018/0604/09709b9b000be735810f8212bde4c1b3.jpg',
-        'http://img.netbian.com/file/20141001/d584dd83bfa0b6d9eae581dff463e98b.jpg',
-        'http://img.netbian.com/file/2016/0813/bb9a8a1eb0c8653383704956caf34cab.jpg',
-        'http://img.netbian.com/file/2015/1229/730e683f55429766e0196920da057d82.jpg',
-        'http://img.netbian.com/file/2025/1030/231339qm4Jh.jpg',
-        'http://img.netbian.com/file/2019/0120/8ea1910aba2a34c51d5aa13fc6f9a6b0.jpg',
-        'http://img.netbian.com/file/2017/1114/dea8dd861fb130f55ff85e2e50cd245a.jpg',
-        'http://img.netbian.com/file/2015/0824/783ae7d163d12a86b99acf8d91e41ceb.jpg',
-        'http://img.netbian.com/file/2016/1122/746f7595c90ea27f2a979c00361e078b.jpg',
-        'http://img.netbian.com/file/2016/0616/abfa9bc45956d7117490524f88fdd870.jpg',
-        'http://img.netbian.com/file/2017/0501/2a4f8e7018a929a63ee5fb28b6d18cf4.jpg',
-        'http://img.netbian.com/file/2018/0511/ae30dc129582477a26159e64e7b803e6.jpg',
-        'http://img.netbian.com/file/2015/1224/56dcf8247f9bb568b40e4d5d0cf5177b.jpg',
-        'http://img.netbian.com/file/20130528/c17d923c1de34445ec67a3525c8b93b9.jpg',
-        'http://img.netbian.com/file/2017/0329/f432de9e18c8424ba659fb2ae81bd466.jpg',
-        'http://img.netbian.com/file/2016/1013/2432c9b8c737717bafa22092a945f123.jpg',
-        'http://img.netbian.com/file/2015/1027/f0cde1b59508c61af649e5365c531735.jpg',
-        'http://img.netbian.com/file/2016/1117/7261d58642cc00f40af5f76d41faec0a.jpg',
-        'http://img.netbian.com/file/2016/1113/ba0a83f51d8cd6e2c45438d18b9f9edf.jpg',
-        'http://img.netbian.com/file/2018/1105/eb160f2485238f01717ad89a2343b827.jpg',
-        'http://img.netbian.com/file/2017/0314/a3a5120f8c606aca7e504ebce9d5052b.jpg',
-        'http://img.netbian.com/file/2015/0806/1209b2d287effd4760aa7f8b4fe747b3.jpg',
-        'http://img.netbian.com/file/20150324/b339304a59c0df5c3c3d0d6e0ab7761a.jpg',
-        'http://img.netbian.com/file/2015/1019/fd9af0f4de2afd55fc2f288a2dd5e41c.jpg',
-        'http://img.netbian.com/file/20150115/7784d3a61de5e552049941d4ffa559c6.jpg',
-        'http://img.netbian.com/file/2016/0411/66a78e455877d38c623bc3dfde8a3cda.jpg',
-        'http://img.netbian.com/file/20150505/b7850fbc55526f62aa7858ff2f97e3ef.jpg',
-        'http://img.netbian.com/file/20141114/4e5e8253a209e57d9734f25a2be2ebe2.jpg',
-        'http://img.netbian.com/file/2015/0703/e619f107460ec45d1ab2898927fbf874.jpg',
-        'http://img.netbian.com/file/2016/0922/a57e1dc92b6c1fe7287dd6579026103f.jpg',
-        'http://img.netbian.com/file/2015/1009/479dc2b583055fd1ade6fe3007a0e034.jpg',
-        'http://img.netbian.com/file/2017/0112/d117eb2944493898dd0f24df1e21e84d.jpg',
-        'http://img.netbian.com/file/2016/0109/712165417504141a7d59960ccd241a8b.jpg',
-        'http://img.netbian.com/file/2018/0228/03380bf5c5c303da70ed6738aecb2d06.jpg',
-        'http://img.netbian.com/file/2018/0810/45d30c6591fc702987439347f480a426.jpg'
+    const CATEGORIES = [
+        { label: '美女',     path: 'meinvpic' },
+        { label: 'jk',       path: 'jk' },
+        { label: '黑丝',     path: 'baisi' },
+        { label: '白丝',     path: 'heisi' },
+        { label: 'PC美女',   path: 'pcmeinvpic' },
+        { label: '手机美女', path: 'wapmeinvpic' },
+        { label: '壁纸',     path: 'wallpaper' },
+        { label: '4K风景',   path: 'random4kPic?type=wallpaper' },
+        { label: '4K二次元', path: 'random4kPic?type=acg' },
+        { label: '二次元PC', path: 'randomAcgPic?type=pc' },
+        { label: '二次元手机',path: 'randomAcgPic?type=wap' },
+        { label: '头像',     path: 'head' },
     ];
 
+    const gridEl = document.getElementById('grid');
+    const loadingTip = document.getElementById('loadingTip');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxClose = document.getElementById('lightboxClose');
 
-    function renderSphere(images) {
-        polyhedron.innerHTML = '';
-        const count = images.length;
-        let radius = 320;
-        if (count > 50) radius = 450;
-        // 调整图块大小，防止圆形图块之间空隙过大
-        if (count > 80) document.documentElement.style.setProperty('--tile-size', '60px');
-        else document.documentElement.style.setProperty('--tile-size', '80px');
+    let loading = false;
 
+    async function fetchImage(path) {
+        const resp = await fetch(API_BASE + path);
+        const json = await resp.json();
+        return (json.code === 200 && json.data) ? json.data : null;
+    }
 
-        const phi = Math.PI * (3 - Math.sqrt(5));
+    async function loadBatch() {
+        if (loading) return;
+        loading = true;
+        loadingTip.style.display = '';
 
-        images.forEach((src, i) => {
-            const y = 1 - (i / (count - 1)) * 2;
-            const radiusAtY = Math.sqrt(1 - y * y);
-            const theta = phi * i;
-
-            const tile = document.createElement('div');
-            tile.className = 'tile';
-            tile.style.backgroundImage = `url('${src}')`;
-            tile.dataset.full = src;
-
-            const cssRotY = theta * 180 / Math.PI;
-            const cssRotX = (Math.acos(y) * 180 / Math.PI) - 90;
-
-            tile.style.transform = `rotateY(${cssRotY}deg) rotateX(${cssRotX}deg) translateZ(${radius}px)`;
-
-            tile.addEventListener('mouseenter', () => {
-                isHoveringImage = true;
-            });
-            tile.addEventListener('mouseleave', () => {
-                isHoveringImage = false;
-            });
-
-            polyhedron.appendChild(tile);
+        const skeletons = CATEGORIES.map(() => {
+            const skel = document.createElement('div');
+            skel.className = 'skeleton';
+            skel.style.height = (150 + Math.random() * 150) + 'px';
+            gridEl.appendChild(skel);
+            return skel;
         });
-    }
 
-    // --- 核心物理循环 ---
-    function animationLoop() {
-        // 1. 正常自动旋转：没有拖拽 且 没有悬停
-        if (!isDragging && !isHoveringImage) {
-            rotY += vy;
-            rotX += vx;
-        }
+        const results = await Promise.all(CATEGORIES.map(c => fetchImage(c.path)));
 
-        polyhedron.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
-        requestAnimationFrame(animationLoop);
-    }
-    function applyNewBackground(file) {
-        if (!file || !file.type.startsWith('image/')) {
-            status.textContent = "请选择一个图片文件";
-            return;
-        }
-
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            const imageUrl = e.target.result;
-
-            // 应用新的背景样式到 body
-            document.body.style.backgroundImage = `url('${imageUrl}')`;
-            document.body.style.backgroundSize = 'cover';
-            document.body.style.backgroundPosition = 'center';
-            document.body.style.backgroundAttachment = 'fixed';
-            document.body.style.backgroundColor = '#000';
-
-            // 隐藏并停止星空 Canvas 动画
-            const starCanvas = document.getElementById('starCanvas');
-            starCanvas.style.display = 'none';
-
-            status.textContent = "背景已更新";
-        };
-        reader.readAsDataURL(file);
-    }
-    renderSphere(imagesList);
-    animationLoop();
-
-    backgroundInput.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        applyNewBackground(file);
-    });
-    // --- 交互：滚轮缩放 ---
-    window.addEventListener('wheel', (e) => {
-        const scaleSpeed = 0.001;
-        currentScale += e.deltaY * -scaleSpeed;
-        currentScale = Math.min(Math.max(0.2, currentScale), 3.0);
-        zoomLayer.style.transform = `scale(${currentScale})`;
-    });
-
-    // --- 交互：拖拽 + 惯性计算 ---
-    viewport.addEventListener('mousedown', (e) => {
-        isDragging = true;
-        lastMouseX = e.clientX;
-        lastMouseY = e.clientY;
-    });
-
-    window.addEventListener('mousemove', (e) => {
-        if (!isDragging) return;
-
-        const deltaX = e.clientX - lastMouseX;
-        const deltaY = e.clientY - lastMouseY;
-
-        // 1. 实时更新角度，让球体跟随鼠标
-        rotY += deltaX * 0.5;
-        rotX -= deltaY * 0.5;
-
-        // 2. 【关键】根据鼠标移动的快慢，计算出“抛出速度”
-        // 系数 0.1 决定了灵敏度，你可以调整它
-        vy = deltaX * 0.1;
-        vx = -deltaY * 0.1;
-
-        lastMouseX = e.clientX;
-        lastMouseY = e.clientY;
-    });
-
-    window.addEventListener('mouseup', () => {
-        isDragging = false;
-        // 松手后，animationLoop 会继续执行，球体会带着惯性继续转动
-    });
-
-
-    // --- 触摸事件：拖拽 + 惯性 ---
-    viewport.addEventListener('touchstart', (e) => {
-        const t = e.touches[0];
-        isDragging = true;
-        lastMouseX = t.clientX;
-        lastMouseY = t.clientY;
-    });
-
-    window.addEventListener('touchmove', (e) => {
-        if (!isDragging) return;
-        const t = e.touches[0];
-
-        const deltaX = t.clientX - lastMouseX;
-        const deltaY = t.clientY - lastMouseY;
-
-        rotY += deltaX * 0.5;
-        rotX -= deltaY * 0.5;
-
-        vy = deltaX * 0.08;
-        vx = -deltaY * 0.08;
-
-        lastMouseX = t.clientX;
-        lastMouseY = t.clientY;
-    });
-
-    window.addEventListener('touchend', () => {
-        isDragging = false;
-    });
-
-    // --- 手机端：双指缩放 ---
-    let lastDist = 0;
-    viewport.addEventListener('touchmove', (e) => {
-        // 只拦截并处理两指触摸事件，阻止浏览器默认的缩放手势
-        if (e.touches.length === 2) {
-            e.preventDefault();
-            const dx = e.touches[0].clientX - e.touches[1].clientX;
-            const dy = e.touches[0].clientY - e.touches[1].clientY;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-
-            if (lastDist !== 0) {
-                const diff = dist - lastDist;
-                currentScale += diff * 0.0035; // 调整灵敏度
-                currentScale = Math.min(Math.max(0.3, currentScale), 3);
-                zoomLayer.style.transform = `scale(${currentScale})`;
+        results.forEach((url, i) => {
+            const skel = skeletons[i];
+            if (url) {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.style.position = 'relative';
+                const img = document.createElement('img');
+                img.loading = 'lazy';
+                img.onload = () => img.classList.add('loaded');
+                img.onerror = () => card.remove();
+                img.src = url;
+                card.appendChild(img);
+                card.addEventListener('click', () => openLightbox(url));
+                gridEl.replaceChild(card, skel);
+            } else {
+                skel.remove();
             }
-            lastDist = dist;
-        }
-    }, { passive: false });
+        });
 
-    window.addEventListener('touchend', () => {
-        lastDist = 0;
-    });
+        loading = false;
+        loadingTip.style.display = 'none';
+    }
 
-    // --- 交互：点击 Lightbox ---
-    polyhedron.addEventListener('click', (e) => {
-        const tile = e.target.closest('.tile');
-        // 稍微加个防抖，防止拖拽时误触
-        if (tile && Math.abs(vy) < 1 && Math.abs(vx) < 1) { // 仅在旋转速度较慢时触发点击
-            lightboxImg.src = tile.dataset.full;
-            lightbox.classList.add('active');
-            isHoveringImage = false;
+    // Infinite scroll
+    window.addEventListener('scroll', () => {
+        if (loading) return;
+        if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 200) {
+            loadBatch();
         }
     });
 
-    lightbox.addEventListener('click', () => {
+    // Lightbox
+    function openLightbox(url) {
+        lightboxImg.src = url;
+        lightbox.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
         lightbox.classList.remove('active');
-    });
-
-    // --- 区分 PC 与手机：PC 选择文件夹，手机选择相册 ---
-    const folderInput = document.getElementById('folderInput');
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-
-    if (isMobile) {
-        // 手机：去掉文件夹选择能力，改为选择图片（来自相册）
-        folderInput.removeAttribute('webkitdirectory');
-        folderInput.removeAttribute('directory');
-        folderInput.setAttribute('accept', 'image/*');
-        folderInput.setAttribute('multiple', '');
-        status.textContent = "从相册选择图片";
-    } else {
-        // 电脑：保持文件夹选择
-        status.textContent = "支持加载本地文件夹";
+        document.body.style.overflow = '';
     }
 
-    // --- 交互：加载本地 ---
-    document.getElementById('folderInput').addEventListener('change', (e) => {
-        const files = e.target.files;
-        if (!files.length) return;
-        const newImages = [];
-        status.textContent = "加载中...";
-        Array.from(files).forEach(file => {
-            if (file.type.startsWith('image/')) {
-                newImages.push(URL.createObjectURL(file));
-            }
-        });
-        if (newImages.length > 0) {
-            newImages.sort(() => Math.random() - 0.5);
-            imagesList = newImages;
-            renderSphere(imagesList);
-            status.textContent = `已加载 ${newImages.length} 张`;
-        }
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+
+    let touchStartY = 0;
+    lightbox.addEventListener('touchstart', (e) => { touchStartY = e.touches[0].clientY; }, { passive: true });
+    lightbox.addEventListener('touchend', (e) => {
+        if (Math.abs(e.changedTouches[0].clientY - touchStartY) > 80) closeLightbox();
     });
 
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+
+    // Initial load
+    loadBatch();
 </script>
+
 </body>
 </html>
