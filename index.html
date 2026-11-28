@@ -120,29 +120,64 @@
       align-items: center;
       gap: 7px;
       height: 34px;
-      padding: 0 14px;
+      padding: 0 12px 0 14px;
       border: 1px solid var(--glass-border);
-      border-radius: 999px;
       background: var(--glass);
       color: #55555c;
+      box-shadow: 0 4px 14px -8px rgba(31, 38, 135, .2);
+      border: 1px solid color-mix(in srgb, var(--cat, #8e8e93) 22%, rgba(255, 255, 255, .8));
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--cat, #8e8e93) 8%, rgba(255, 255, 255, .68));
+      color: color-mix(in srgb, var(--cat, #8e8e93) 52%, #1d1d1f);
       font: inherit;
       font-size: 13px;
+      font-weight: 550;
       cursor: pointer;
-      box-shadow: 0 4px 14px -8px rgba(31, 38, 135, .2);
+      box-shadow: 0 4px 14px -8px color-mix(in srgb, var(--cat, #8e8e93) 45%, transparent);
       -webkit-backdrop-filter: blur(12px) saturate(170%);
       backdrop-filter: blur(12px) saturate(170%);
       transition: all .18s ease;
     }
-    .chip:hover { background: rgba(255, 255, 255, .8); color: var(--ink); transform: translateY(-1px); }
+    .chip:hover {
+      background: color-mix(in srgb, var(--cat, #8e8e93) 16%, rgba(255, 255, 255, .82));
+      border-color: color-mix(in srgb, var(--cat, #8e8e93) 38%, rgba(255, 255, 255, .9));
+      color: color-mix(in srgb, var(--cat, #8e8e93) 70%, #1d1d1f);
+      transform: translateY(-1px);
+    }
     .chip.active {
-      background: rgba(29, 29, 31, .78);
-      border-color: rgba(255, 255, 255, .2);
+      background: color-mix(in srgb, var(--cat, #8e8e93) 82%, #1d1d1f);
+      border-color: color-mix(in srgb, var(--cat, #8e8e93) 55%, rgba(255, 255, 255, .55));
+      color: #fff;
+      box-shadow: 0 8px 24px -9px color-mix(in srgb, var(--cat, #8e8e93) 70%, transparent);
+    }
+    .chip .num {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--cat, #8e8e93) 14%, transparent);
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 1;
+    }
+    .chip.active .num { background: rgba(255, 255, 255, .22); }
+    .chip-all {
+      border-color: var(--glass-border);
+      background: rgba(255, 255, 255, .62);
+      color: #55555c;
+      box-shadow: 0 4px 14px -8px rgba(31, 38, 135, .2);
+    }
+    .chip-all:hover {
+      background: rgba(255, 255, 255, .84);
+      border-color: rgba(255, 255, 255, .95);
+      color: var(--ink);
+    }
+    .chip-all .num { background: rgba(120, 120, 140, .1); }
+    .chip-all.active {
+      background: rgba(29, 29, 31, .8);
+      border-color: rgba(255, 255, 255, .22);
       color: #fff;
       box-shadow: 0 8px 24px -10px rgba(0, 0, 0, .4);
-      -webkit-backdrop-filter: blur(14px) saturate(160%);
-      backdrop-filter: blur(14px) saturate(160%);
     }
-    .chip .num { font-size: 11px; opacity: .65; }
+    .chip-all.active .num { background: rgba(255, 255, 255, .2); }
 
     .section { margin-bottom: 36px; animation: rise .35s ease both; }
     .section-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
@@ -159,7 +194,13 @@
     }
     .section-head h2 { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -.01em; }
     .section-head .count { font-size: 12px; color: #a4abb5; }
-    .section-head .rule { flex: 1; height: 1px; background: var(--line); margin-left: 6px; }
+    .section-head .rule {
+      flex: 1;
+      height: 1px;
+      margin-left: 6px;
+      background: var(--line);
+      background: linear-gradient(90deg, color-mix(in srgb, var(--cat) 38%, transparent), var(--line));
+    }
 
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
     .card {
@@ -168,34 +209,62 @@
       align-items: flex-start;
       gap: 13px;
       padding: 16px;
+      overflow: hidden;
       border: 1px solid var(--glass-border);
-      border-radius: 16px;
       background: var(--glass);
+      box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, .5);
+      border: 1px solid color-mix(in srgb, var(--cat) 20%, rgba(255, 255, 255, .82));
+      border-radius: 16px;
+      background: linear-gradient(135deg,
+        color-mix(in srgb, var(--cat) 9%, rgba(255, 255, 255, .76)),
+        rgba(255, 255, 255, .58) 62%);
       color: inherit;
       text-decoration: none;
-      box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, .5);
+      box-shadow: 0 8px 30px -14px color-mix(in srgb, var(--cat) 38%, transparent),
+        inset 0 1px 0 rgba(255, 255, 255, .65);
       -webkit-backdrop-filter: blur(16px) saturate(170%);
       backdrop-filter: blur(16px) saturate(170%);
       transition: transform .2s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
     }
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(110deg, transparent 32%, rgba(255, 255, 255, .42) 50%, transparent 68%);
+      opacity: 0;
+      transform: translateX(-30%);
+      transition: opacity .3s ease, transform .45s ease;
+      pointer-events: none;
+    }
     .card:hover {
       transform: translateY(-3px);
-      background: rgba(255, 255, 255, .76);
-      border-color: rgba(255, 255, 255, .95);
-      box-shadow: 0 18px 38px -16px rgba(31, 38, 135, .3), inset 0 1px 0 rgba(255, 255, 255, .7);
+      border-color: color-mix(in srgb, var(--cat) 40%, rgba(255, 255, 255, .92));
+      background: linear-gradient(135deg,
+        color-mix(in srgb, var(--cat) 14%, rgba(255, 255, 255, .86)),
+        rgba(255, 255, 255, .74) 62%);
+      box-shadow: 0 18px 38px -16px color-mix(in srgb, var(--cat) 52%, transparent),
+        inset 0 1px 0 rgba(255, 255, 255, .85);
     }
+    .card:hover::after { opacity: 1; transform: translateX(30%); }
     .mark {
       flex: none;
       width: 40px;
       height: 40px;
       display: grid;
       place-items: center;
+      border: 1px solid rgba(255, 255, 255, .8);
+      background: rgba(255, 255, 255, .65);
+      border: 1px solid color-mix(in srgb, var(--cat) 20%, rgba(255, 255, 255, .85));
       border-radius: 11px;
-      background: rgba(255, 255, 255, .6);
-      background: color-mix(in srgb, var(--cat) 11%, rgba(255, 255, 255, .65));
+      background: linear-gradient(145deg,
+        color-mix(in srgb, var(--cat) 18%, rgba(255, 255, 255, .85)),
+        color-mix(in srgb, var(--cat) 6%, rgba(255, 255, 255, .6)));
       color: var(--cat);
       font-size: 16px;
       font-weight: 700;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9),
+        0 5px 14px -7px color-mix(in srgb, var(--cat) 50%, transparent);
     }
     .card-body { min-width: 0; flex: 1; }
     .card-name {
@@ -229,14 +298,26 @@
     }
     .arrow {
       position: absolute;
-      top: 15px;
-      right: 14px;
+      top: 13px;
+      right: 12px;
+      width: 24px;
+      height: 24px;
+      padding: 5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .68);
       color: #b4bac3;
+      background: color-mix(in srgb, var(--cat) 12%, rgba(255, 255, 255, .65));
+      color: color-mix(in srgb, var(--cat) 55%, #8e8e93);
       opacity: 0;
       transform: translate(-3px, 3px);
       transition: all .2s ease;
     }
-    .card:hover .arrow { opacity: 1; transform: translate(0, 0); color: var(--cat); }
+    .card:hover .arrow {
+      opacity: 1;
+      transform: translate(0, 0);
+      color: var(--cat);
+      background: color-mix(in srgb, var(--cat) 18%, rgba(255, 255, 255, .85));
+    }
 
     .empty {
       padding: 72px 20px;
@@ -525,7 +606,7 @@
         chipsEl.replaceChildren();
         const all = document.createElement('button');
         all.type = 'button';
-        all.className = 'chip' + (activeCat === 'all' ? ' active' : '');
+        all.className = 'chip chip-all' + (activeCat === 'all' ? ' active' : '');
         all.dataset.cat = 'all';
         all.textContent = '全部';
         const allNum = document.createElement('span');
@@ -539,6 +620,7 @@
           chip.type = 'button';
           chip.className = 'chip' + (activeCat === category.id ? ' active' : '');
           chip.dataset.cat = category.id;
+          chip.style.setProperty('--cat', category.color || '#8e8e93');
           chip.textContent = category.name || '未分类';
           const num = document.createElement('span');
           num.className = 'num';

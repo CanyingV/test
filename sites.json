@@ -38,6 +38,11 @@
           "description": "文件格式转换"
         },
         {
+          "name": "AlgerMusicPlayer",
+          "url": "https://github.com/algerkong/AlgerMusicPlayer",
+          "description": "音乐软件"
+        },
+        {
           "name": "礼记",
           "url": "https://github.com/CanyingV/gift",
           "description": "记录礼尚往来"
