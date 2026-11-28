@@ -15,21 +15,14 @@
                 --tile-size: 50px;
             }
 
-            .controls {
-                top: 10px;
-                left: 10px;
-                padding: 6px 12px;
-                gap: 8px;
-                border-radius: 30px;
+            .settings-wrap {
+                top: 12px;
+                left: 12px;
             }
 
-            .btn-upload span {
-                font-size: 12px;
-            }
-
-            .tips {
-                font-size: 10px;
-                bottom: 10px;
+            .settings-btn {
+                width: 38px;
+                height: 38px;
             }
         }
 
@@ -56,35 +49,94 @@
             z-index: -1;
         }
 
-        /* --- 顶部 UI --- */
-        .controls {
+        /* --- 顶部 UI：收起为设置图标，点击展开菜单 --- */
+        .settings-wrap {
             position: fixed;
             top: 20px;
             left: 20px;
             z-index: 100;
-            display: flex;
-            gap: 15px;
-            align-items: center;
-            background: rgba(255, 255, 255, 0.05);
-            padding: 10px 20px;
-            border-radius: 50px;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            transition: opacity 0.3s;
         }
 
-        .controls:hover {
-            background: rgba(255, 255, 255, 0.1);
+        .settings-btn {
+            display: grid;
+            place-items: center;
+            width: 42px;
+            height: 42px;
+            padding: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            transition: background 0.3s, color 0.3s, border-color 0.3s, transform 0.4s;
+        }
+
+        .settings-btn svg {
+            width: 20px;
+            height: 20px;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .settings-btn:hover {
+            background: rgba(0, 243, 255, 0.12);
+            border-color: rgba(0, 243, 255, 0.35);
+            color: var(--accent);
+        }
+
+        .settings-btn.open {
+            background: rgba(0, 243, 255, 0.15);
+            border-color: rgba(0, 243, 255, 0.4);
+            color: var(--accent);
+        }
+
+        .settings-btn.open svg {
+            transform: rotate(60deg);
+        }
+
+        .settings-menu {
+            position: absolute;
+            top: 52px;
+            left: 0;
+            width: 190px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            border-radius: 14px;
+            background: rgba(12, 16, 28, 0.9);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transform: translateY(-8px) scale(0.97);
+            transform-origin: top left;
+            pointer-events: none;
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+
+        .settings-menu.open {
+            opacity: 1;
+            transform: none;
+            pointer-events: auto;
         }
 
         .btn-upload {
             position: relative;
             overflow: hidden;
+            display: block;
+            padding: 11px 12px;
+            border-radius: 9px;
             color: var(--accent);
             cursor: pointer;
             font-weight: bold;
-            font-size: 14px;
-            letter-spacing: 1px;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+            transition: background 0.2s;
+        }
+
+        .btn-upload:hover {
+            background: rgba(0, 243, 255, 0.1);
         }
 
         .btn-upload input[type=file] {
@@ -95,6 +147,15 @@
             height: 100%;
             opacity: 0;
             cursor: pointer;
+        }
+
+        .menu-status {
+            padding: 9px 12px 5px;
+            margin-top: 3px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 11px;
+            color: #888;
+            letter-spacing: 0;
         }
 
         .tips {
@@ -207,16 +268,24 @@
 
 <canvas id="starCanvas"></canvas>
 
-<div class="controls">
-    <div class="btn-upload">
-        <span>📂 添加图片</span>
-        <input type="file" id="folderInput" webkitdirectory directory multiple>
+<div class="settings-wrap">
+    <button class="settings-btn" id="settingsBtn" aria-label="设置" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+    </button>
+    <div class="settings-menu" id="settingsMenu">
+        <div class="btn-upload">
+            <span>📂 添加图片</span>
+            <input type="file" id="folderInput" webkitdirectory directory multiple>
+        </div>
+        <div class="btn-upload">
+            <span>🌄 更改背景</span>
+            <input type="file" id="backgroundInput" accept="image/*">
+        </div>
+        <div id="status" class="menu-status">支持甩动惯性</div>
     </div>
-    <div class="btn-upload btn-background">
-        <span>🌄 更改背景</span>
-        <input type="file" id="backgroundInput" accept="image/*">
-    </div>
-    <span id="status" style="font-size:12px; color:#888;">支持甩动惯性</span>
 </div>
 
 <div class="viewport" id="viewport">
@@ -224,8 +293,6 @@
         <div class="polyhedron" id="polyhedron"></div>
     </div>
 </div>
-
-<div class="tips">滚轮缩放 · 拖拽甩动改变方向 · 悬停暂停</div>
 
 <div class="lightbox" id="lightbox">
     <img src="" alt="Full Image" id="lightboxImg">
@@ -316,6 +383,32 @@
     const lightboxImg = document.getElementById('lightboxImg');
     const status = document.getElementById('status');
     const backgroundInput = document.getElementById('backgroundInput');
+
+    /* --- 设置菜单：点击图标展开 / 点击外部收起 --- */
+    const settingsBtn = document.getElementById('settingsBtn');
+    const settingsMenu = document.getElementById('settingsMenu');
+
+    function closeSettingsMenu() {
+        settingsMenu.classList.remove('open');
+        settingsBtn.classList.remove('open');
+        settingsBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    settingsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = !settingsMenu.classList.contains('open');
+        settingsMenu.classList.toggle('open', willOpen);
+        settingsBtn.classList.toggle('open', willOpen);
+        settingsBtn.setAttribute('aria-expanded', String(willOpen));
+    });
+
+    settingsMenu.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (e.target.closest('.btn-upload')) closeSettingsMenu();
+    });
+
+    document.addEventListener('click', closeSettingsMenu);
+
     // --- 物理变量 ---
     let currentScale = 1;
     let rotX = -10;
