@@ -250,7 +250,8 @@
             border-radius: var(--r-sm);
             padding: 10px 14px;
             font-family: var(--font-body);
-            font-size: 14px;
+            /* iOS Safari 在表单字号 <16px 时聚焦会自动放大页面，故统一 16px */
+            font-size: 16px;
             color: var(--text);
             background: var(--surface);
             outline: none;
@@ -645,7 +646,7 @@
             flex: 1 1 220px;
             min-height: 40px;
             padding: 8px 12px;
-            font-size: 13px;
+            font-size: 16px;
         }
 
         .mini-btn { min-height: 40px; }
@@ -708,6 +709,9 @@
         }
 
         @media (max-width: 640px) {
+            /* 兜底：手机端表单控件字号不得小于 16px，避免 iOS 聚焦时自动放大页面 */
+            input, select, textarea { font-size: 16px; }
+
             body { padding: 12px 10px 24px; }
             .app { border-radius: 18px; }
             .hero { padding: 20px; }
