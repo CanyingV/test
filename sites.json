@@ -1,0 +1,66 @@
+{
+  "title": "网站导航",
+  "subtitle": "常用网站，一目了然",
+  "updated": "2026-11-28",
+  "categories": [
+    {
+      "id": "net",
+      "name": "网站",
+      "icon": "✦",
+      "color": "#0d9488",
+      "sites": [
+        {
+          "name": "mac软件下载",
+          "url": "https://xmac.store/",
+          "description": "mac软件下载（没🪜下载很慢）"
+        },
+        {
+          "name": "无损音乐下载",
+          "url": "https://flac.music.hi.cn",
+          "description": "多站合一音乐搜索，支持在线试听、不同音质下载和歌词文件下载"
+        },
+        {
+          "name": "字帖",
+          "url": "https://z2h.cn/",
+          "description": "在线生成字帖"
+        }
+      ]
+    },
+    {
+      "id": "github",
+      "name": "github",
+      "icon": "✦",
+      "color": "#7c5cff",
+      "sites": [
+        {
+          "name": "Filee",
+          "url": "https://github.com/KnifeLemon/Filee",
+          "description": "文件格式转换"
+        },
+        {
+          "name": "礼记",
+          "url": "https://github.com/CanyingV/gift",
+          "description": "记录礼尚往来"
+        }
+      ]
+    },
+    {
+      "id": "web",
+      "name": "本站",
+      "icon": "✦",
+      "color": "#2563eb",
+      "sites": [
+        {
+          "name": "壁纸",
+          "url": "https://canyingv.dpdns.org/bizhi",
+          "description": ""
+        },
+        {
+          "name": "相册",
+          "url": "https://canyingv.dpdns.org/photo",
+          "description": "球形相册"
+        }
+      ]
+    }
+  ]
+}

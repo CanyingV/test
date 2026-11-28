@@ -1,235 +1,628 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>图片精选</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>网站导航</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --glass: rgba(255, 255, 255, .58);
+      --glass-strong: rgba(255, 255, 255, .74);
+      --glass-border: rgba(255, 255, 255, .78);
+      --ink: #1d1d1f;
+      --muted: #6e6e73;
+      --line: rgba(120, 120, 140, .14);
+      --accent: #0071e3;
+      --glass-shadow: 0 8px 30px -14px rgba(31, 38, 135, .22);
+    }
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #0a0a0f;
-            color: #fff;
-            min-height: 100vh;
-            overflow-x: hidden;
-            overflow-anchor: none;
-        }
+    * { box-sizing: border-box; }
 
-        .grid {
-            padding: 12px;
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-        }
+    [hidden] { display: none !important; }
 
-        @media (min-width: 768px) {
-            .grid { grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 16px; }
-        }
+    html { scroll-behavior: smooth; }
 
-        @media (min-width: 1200px) {
-            .grid { grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 20px; }
-        }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(58vw 58vw at 2% -12%, rgba(164, 196, 255, .62), transparent 62%),
+        radial-gradient(50vw 50vw at 98% -6%, rgba(255, 187, 214, .58), transparent 62%),
+        radial-gradient(60vw 60vw at 48% 42%, rgba(198, 214, 255, .34), transparent 66%),
+        radial-gradient(48vw 48vw at 82% 106%, rgba(166, 230, 214, .5), transparent 62%),
+        var(--bg);
+      background-attachment: fixed;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        .card {
-            border-radius: 12px;
-            overflow: hidden;
-            background: rgba(255, 255, 255, 0.04);
-            cursor: pointer;
-            -webkit-tap-highlight-color: transparent;
-            aspect-ratio: 3/4;
-        }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 24px 56px; }
 
-        .card img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-            transition: opacity 0.5s;
-            opacity: 0;
-        }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      position: relative;
+      flex: 1 1 320px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      height: 52px;
+      padding: 0 14px;
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, .55);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      backdrop-filter: blur(20px) saturate(180%);
+      transition: background .2s, border-color .2s, box-shadow .2s;
+    }
+    .search-box:focus-within {
+      background: rgba(255, 255, 255, .84);
+      border-color: rgba(255, 255, 255, .96);
+      box-shadow: 0 0 0 4px rgba(0, 113, 227, .12), var(--glass-shadow);
+    }
+    .search-box svg { flex: none; color: #8e8e93; }
+    .search-box input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font: inherit;
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .search-box input::placeholder { color: #98989f; }
+    .search-box input::-webkit-search-cancel-button { display: none; }
+    kbd {
+      flex: none;
+      min-width: 21px;
+      height: 21px;
+      padding: 0 5px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, .7);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, .55);
+      color: #8e8e93;
+      font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .clear-btn {
+      flex: none;
+      width: 22px;
+      height: 22px;
+      border: 1px solid rgba(255, 255, 255, .7);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .6);
+      color: #6e6e73;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .clear-btn:hover { background: rgba(255, 255, 255, .9); }
+    .stats { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+    .stats b { color: var(--ink); font-weight: 650; }
 
-        .card img.loaded { opacity: 1; }
-        .card:active img { transform: scale(0.97); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 34px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 14px;
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      background: var(--glass);
+      color: #55555c;
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px -8px rgba(31, 38, 135, .2);
+      -webkit-backdrop-filter: blur(12px) saturate(170%);
+      backdrop-filter: blur(12px) saturate(170%);
+      transition: all .18s ease;
+    }
+    .chip:hover { background: rgba(255, 255, 255, .8); color: var(--ink); transform: translateY(-1px); }
+    .chip.active {
+      background: rgba(29, 29, 31, .78);
+      border-color: rgba(255, 255, 255, .2);
+      color: #fff;
+      box-shadow: 0 8px 24px -10px rgba(0, 0, 0, .4);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      backdrop-filter: blur(14px) saturate(160%);
+    }
+    .chip .num { font-size: 11px; opacity: .65; }
 
-        .card .tag {
-            position: absolute;
-            bottom: 8px;
-            left: 8px;
-            padding: 3px 8px;
-            border-radius: 10px;
-            font-size: 11px;
-            background: rgba(0, 0, 0, 0.6);
-            color: rgba(255, 255, 255, 0.7);
-        }
+    .section { margin-bottom: 36px; animation: rise .35s ease both; }
+    .section-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .sec-icon {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .6);
+      background: color-mix(in srgb, var(--cat) 12%, rgba(255, 255, 255, .65));
+      color: var(--cat);
+      font-size: 15px;
+    }
+    .section-head h2 { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -.01em; }
+    .section-head .count { font-size: 12px; color: #a4abb5; }
+    .section-head .rule { flex: 1; height: 1px; background: var(--line); margin-left: 6px; }
 
-        .skeleton {
-            border-radius: 12px;
-            background: linear-gradient(110deg, rgba(255,255,255,0.04) 30%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 70%);
-            background-size: 200% 100%;
-            animation: shimmer 1.5s infinite;
-            aspect-ratio: 3/4;
-        }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+    .card {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      padding: 16px;
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      background: var(--glass);
+      color: inherit;
+      text-decoration: none;
+      box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, .5);
+      -webkit-backdrop-filter: blur(16px) saturate(170%);
+      backdrop-filter: blur(16px) saturate(170%);
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      background: rgba(255, 255, 255, .76);
+      border-color: rgba(255, 255, 255, .95);
+      box-shadow: 0 18px 38px -16px rgba(31, 38, 135, .3), inset 0 1px 0 rgba(255, 255, 255, .7);
+    }
+    .mark {
+      flex: none;
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, .6);
+      background: color-mix(in srgb, var(--cat) 11%, rgba(255, 255, 255, .65));
+      color: var(--cat);
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .card-body { min-width: 0; flex: 1; }
+    .card-name {
+      display: block;
+      padding-right: 20px;
+      font-size: 14px;
+      font-weight: 650;
+      line-height: 1.4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-desc {
+      margin: 4px 0 7px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #7b838e;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .host {
+      display: block;
+      font-size: 11px;
+      color: #a6adb7;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .arrow {
+      position: absolute;
+      top: 15px;
+      right: 14px;
+      color: #b4bac3;
+      opacity: 0;
+      transform: translate(-3px, 3px);
+      transition: all .2s ease;
+    }
+    .card:hover .arrow { opacity: 1; transform: translate(0, 0); color: var(--cat); }
 
-        @keyframes shimmer {
-            0% { background-position: 200% 0; }
-            100% { background-position: -200% 0; }
-        }
+    .empty {
+      padding: 72px 20px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, .75);
+      border-radius: 18px;
+      background: var(--glass);
+      box-shadow: var(--glass-shadow);
+      -webkit-backdrop-filter: blur(16px) saturate(170%);
+      backdrop-filter: blur(16px) saturate(170%);
+    }
+    .empty .big { font-size: 28px; margin-bottom: 10px; }
+    .empty p { margin: 0; font-size: 14px; }
 
-        .loading-tip {
-            text-align: center;
-            padding: 20px;
-            color: rgba(255, 255, 255, 0.3);
-            font-size: 13px;
-        }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 26px;
+      transform: translate(-50%, 16px);
+      padding: 10px 16px;
+      border: 1px solid rgba(255, 255, 255, .18);
+      border-radius: 14px;
+      background: rgba(29, 29, 31, .76);
+      color: #fff;
+      font-size: 12.5px;
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, .45);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      backdrop-filter: blur(20px) saturate(180%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s, transform .25s;
+      z-index: 10;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-        .lightbox {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.95);
-            z-index: 1000;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s;
-        }
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .search-box, .chip, .card, .empty { background: rgba(255, 255, 255, .93); }
+      .chip.active, .toast { background: rgba(29, 29, 31, .93); }
+    }
 
-        .lightbox.active { opacity: 1; pointer-events: all; }
+    .loading { padding: 70px 0; text-align: center; color: var(--muted); font-size: 14px; }
 
-        .lightbox img {
-            max-width: 95vw;
-            max-height: 92vh;
-            border-radius: 8px;
-            box-shadow: 0 0 60px rgba(0, 210, 255, 0.1);
-            transform: scale(0.92);
-            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-            object-fit: contain;
-        }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-        .lightbox.active img { transform: scale(1); }
+    @media (max-width: 640px) {
+      .wrap { padding: 18px 16px 36px; }
+      .toolbar { gap: 10px; }
+      .search-box { height: 48px; border-radius: 12px; padding: 0 12px; }
+      .search-box input { font-size: 16px; }
+      .search-box kbd { display: none; }
+      .clear-btn { width: 26px; height: 26px; font-size: 16px; }
+      .stats { width: 100%; font-size: 12px; }
 
-        .lightbox-close {
-            position: absolute;
-            top: 16px;
-            right: 16px;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.1);
-            border: none;
-            color: #fff;
-            font-size: 20px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-    </style>
+      .chips {
+        flex-wrap: nowrap;
+        gap: 7px;
+        margin: 18px -16px 24px;
+        padding: 0 16px 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      .chips::-webkit-scrollbar { display: none; }
+      .chip { flex: none; height: 36px; padding: 0 13px; }
+
+      .section { margin-bottom: 28px; }
+      .section-head { margin-bottom: 10px; }
+      .grid { grid-template-columns: 1fr; gap: 10px; }
+      .card { padding: 14px; gap: 11px; border-radius: 12px; }
+      .mark { width: 36px; height: 36px; border-radius: 10px; font-size: 15px; }
+      .card-name { font-size: 14px; }
+      .card-desc { font-size: 12px; }
+      .arrow { opacity: .5; transform: none; }
+
+      .empty { padding: 52px 16px; }
+      .toast { max-width: calc(100vw - 32px); text-align: center; }
+    }
+    @media (hover: none) {
+      .card:hover { transform: none; box-shadow: none; }
+      .chip:hover { transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
 </head>
 <body>
+  <main class="wrap">
+    <div class="toolbar">
+      <label class="search-box">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
+        </svg>
+        <input id="search" type="search" placeholder="搜索网站名称、描述或网址…" autocomplete="off" aria-label="搜索网站">
+        <kbd id="kbd">/</kbd>
+        <button class="clear-btn" id="clear" type="button" aria-label="清空搜索" hidden>×</button>
+      </label>
+      <div class="stats"><b id="site-count">0</b> 个网站 · <b id="cat-count">0</b> 个分类</div>
+    </div>
 
-<div class="grid" id="grid"></div>
-<div class="loading-tip" id="loadingTip">加载中...</div>
+    <nav class="chips" id="chips" aria-label="分类筛选"></nav>
+    <div id="content" class="content" aria-live="polite"><div class="loading">正在加载网站数据…</div></div>
+  </main>
 
-<div class="lightbox" id="lightbox">
-    <button class="lightbox-close" id="lightboxClose">&times;</button>
-    <img src="" alt="" id="lightboxImg">
-</div>
+  <div class="toast" id="toast" role="status"></div>
 
-<script>
-    const API_BASE = 'https://v2.xxapi.cn/api/';
+  <!-- 直接双击打开 HTML 时浏览器会限制本地 JSON 请求，这里保留一份内置数据作为兜底 -->
+  <script id="fallback-data" type="application/json">
+  {
+    "title": "网站导航",
+    "subtitle": "常用网站，一目了然",
+    "updated": "2026-11-28",
+    "categories": [
+      {"id":"design","name":"设计灵感","icon":"✦","color":"#7c5cff","sites":[
+        {"name":"Figma","url":"https://www.figma.com/","description":"协作式界面设计工具，产品设计与原型一站式完成"},
+        {"name":"Dribbble","url":"https://dribbble.com/","description":"全球设计师作品社区，寻找灵感和流行趋势"},
+        {"name":"Behance","url":"https://www.behance.net/","description":"Adobe 旗下创意作品展示平台，涵盖平面、插画与 UI"},
+        {"name":"Awwwards","url":"https://www.awwwards.com/","description":"优秀网页设计评选与展示，前端动效灵感来源"},
+        {"name":"站酷","url":"https://www.zcool.com.cn/","description":"国内设计师互动平台，作品分享与赛事资讯"}
+      ]},
+      {"id":"dev","name":"开发工具","icon":"⌘","color":"#2563eb","sites":[
+        {"name":"GitHub","url":"https://github.com/","description":"代码托管与协作平台，开源项目的聚集地"},
+        {"name":"Stack Overflow","url":"https://stackoverflow.com/","description":"全球最大的编程问答社区，开发问题速查"},
+        {"name":"MDN Web Docs","url":"https://developer.mozilla.org/zh-CN/","description":"权威的 Web 技术文档，前端开发必备参考"},
+        {"name":"CodePen","url":"https://codepen.io/","description":"前端代码在线编写与演示，快速验证创意"},
+        {"name":"npm","url":"https://www.npmjs.com/","description":"JavaScript 包管理与生态仓库"},
+        {"name":"Regex101","url":"https://regex101.com/","description":"正则表达式在线调试、解释与测试工具"}
+      ]},
+      {"id":"work","name":"效率办公","icon":"◈","color":"#0d9488","sites":[
+        {"name":"腾讯文档","url":"https://docs.qq.com/","description":"在线协作文档，支持多人实时编辑与共享"},
+        {"name":"飞书","url":"https://www.feishu.cn/","description":"集即时沟通、文档与日历于一体的协作平台"},
+        {"name":"Notion","url":"https://www.notion.so/","description":"笔记、数据库与知识管理一体化工作空间"},
+        {"name":"语雀","url":"https://www.yuque.com/","description":"结构与知识沉淀友好的在线文档平台"},
+        {"name":"Excalidraw","url":"https://excalidraw.com/","description":"手绘风格在线白板，适合画流程图与草图"}
+      ]},
+      {"id":"learn","name":"学习成长","icon":"◎","color":"#d97706","sites":[
+        {"name":"菜鸟教程","url":"https://www.runoob.com/","description":"编程语言与 Web 技术入门教程，示例丰富"},
+        {"name":"慕课网","url":"https://www.imooc.com/","description":"IT 技能在线学习平台，课程从入门到进阶"},
+        {"name":"Coursera","url":"https://www.coursera.org/","description":"与全球名校合作的在线课程平台"},
+        {"name":"阮一峰的网络日志","url":"https://www.ruanyifeng.com/blog/","description":"技术随笔与深入教程，每周科技资讯分享"},
+        {"name":"掘金","url":"https://juejin.cn/","description":"面向开发者技术社区，优质文章与实践经验"}
+      ]},
+      {"id":"news","name":"资讯社区","icon":"◉","color":"#db2777","sites":[
+        {"name":"知乎","url":"https://www.zhihu.com/","description":"问答与知识分享社区，观点与经验集合"},
+        {"name":"少数派","url":"https://sspai.com/","description":"效率工具与数字生活方式的内容平台"},
+        {"name":"V2EX","url":"https://www.v2ex.com/","description":"创意工作者社区，技术与职场话题讨论"},
+        {"name":"InfoQ","url":"https://www.infoq.cn/","description":"技术资讯与架构实践报道，关注企业级开发"}
+      ]},
+      {"id":"life","name":"生活工具","icon":"✧","color":"#64748b","sites":[
+        {"name":"高德地图","url":"https://www.amap.com/","description":"地图浏览、路线规划与地点搜索"},
+        {"name":"12306","url":"https://www.12306.cn/","description":"中国铁路官方购票网站"},
+        {"name":"百度网盘","url":"https://pan.baidu.com/","description":"文件云端存储、备份与分享"},
+        {"name":"国家反诈中心","url":"https://www.12381.cn/","description":"反诈知识学习与骗局查询，守护财产安全"}
+      ]}
+    ]
+  }
+  </script>
 
-    const CATEGORIES = [
-        { label: '美女',     path: 'meinvpic' },
-        { label: 'jk',       path: 'jk' },
-        { label: '黑丝',     path: 'baisi' },
-        { label: '白丝',     path: 'heisi' },
-        { label: 'PC美女',   path: 'pcmeinvpic' },
-        { label: '手机美女', path: 'wapmeinvpic' },
-        { label: '壁纸',     path: 'wallpaper' },
-        { label: '4K风景',   path: 'random4kPic?type=wallpaper' },
-        { label: '4K二次元', path: 'random4kPic?type=acg' },
-        { label: '二次元PC', path: 'randomAcgPic?type=pc' },
-        { label: '二次元手机',path: 'randomAcgPic?type=wap' },
-        { label: '头像',     path: 'head' },
-    ];
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const searchEl = $('search');
+      const clearBtn = $('clear');
+      const kbdEl = $('kbd');
+      const chipsEl = $('chips');
+      const contentEl = $('content');
+      let data = { categories: [] };
+      let activeCat = 'all';
+      let query = '';
+      let toastTimer;
 
-    const gridEl = document.getElementById('grid');
-    const loadingTip = document.getElementById('loadingTip');
-    const lightbox = document.getElementById('lightbox');
-    const lightboxImg = document.getElementById('lightboxImg');
-    const lightboxClose = document.getElementById('lightboxClose');
+      function toast(message) {
+        const el = $('toast');
+        el.textContent = message;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 4500);
+      }
 
-    let loading = false;
+      async function loadData() {
+        try {
+          const response = await fetch('./sites.json', { cache: 'no-store' });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          const json = await response.json();
+          if (!json || !Array.isArray(json.categories)) throw new Error('数据格式不正确');
+          return json;
+        } catch (error) {
+          toast('已使用内置数据展示；通过本地服务打开可读取 sites.json');
+          return JSON.parse($('fallback-data').textContent);
+        }
+      }
 
-    async function fetchImage(path) {
-        const resp = await fetch(API_BASE + path);
-        const json = await resp.json();
-        return (json.code === 200 && json.data) ? json.data : null;
-    }
+      function hostOf(url) {
+        try { return new URL(url).hostname.replace(/^www\./, ''); }
+        catch (e) { return url; }
+      }
 
-    async function loadBatch() {
-        if (loading) return;
-        loading = true;
-        loadingTip.style.display = '';
+      function matches(site) {
+        if (!query) return true;
+        return (site.name + ' ' + (site.description || '') + ' ' + site.url)
+          .toLowerCase().includes(query);
+      }
 
-        const results = await Promise.all(CATEGORIES.map(c => fetchImage(c.path)));
+      function buildCard(site, color) {
+        const card = document.createElement('a');
+        card.className = 'card';
+        card.href = site.url;
+        card.target = '_blank';
+        card.rel = 'noopener noreferrer';
+        card.style.setProperty('--cat', color);
 
-        results.forEach((url) => {
-            if (!url) return;
-            const card = document.createElement('div');
-            card.className = 'card';
-            card.style.position = 'relative';
-            const img = document.createElement('img');
-            img.loading = 'lazy';
-            img.onload = () => img.classList.add('loaded');
-            img.onerror = () => card.remove();
-            img.src = url;
-            card.appendChild(img);
-            card.addEventListener('click', () => openLightbox(url));
-            gridEl.appendChild(card);
+        const mark = document.createElement('span');
+        mark.className = 'mark';
+        mark.textContent = (site.name || '?').trim().charAt(0).toUpperCase();
+
+        const body = document.createElement('span');
+        body.className = 'card-body';
+
+        const name = document.createElement('span');
+        name.className = 'card-name';
+        name.textContent = site.name || '';
+
+        const desc = document.createElement('span');
+        desc.className = 'card-desc';
+        desc.textContent = site.description || '暂无描述';
+
+        const host = document.createElement('span');
+        host.className = 'host';
+        host.textContent = hostOf(site.url || '');
+
+        body.append(name, desc, host);
+        card.append(mark, body);
+
+        const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        arrow.setAttribute('class', 'arrow');
+        arrow.setAttribute('width', '15');
+        arrow.setAttribute('height', '15');
+        arrow.setAttribute('viewBox', '0 0 24 24');
+        arrow.setAttribute('fill', 'none');
+        arrow.setAttribute('stroke', 'currentColor');
+        arrow.setAttribute('stroke-width', '2');
+        arrow.setAttribute('stroke-linecap', 'round');
+        arrow.setAttribute('stroke-linejoin', 'round');
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        line.setAttribute('d', 'M7 17 17 7M8 7h9v9');
+        arrow.append(line);
+        card.append(arrow);
+        return card;
+      }
+
+      function buildSection(category, sites) {
+        const section = document.createElement('section');
+        section.className = 'section';
+        section.style.setProperty('--cat', category.color || '#4f46e5');
+
+        const head = document.createElement('div');
+        head.className = 'section-head';
+
+        const icon = document.createElement('span');
+        icon.className = 'sec-icon';
+        icon.textContent = category.icon || '•';
+
+        const title = document.createElement('h2');
+        title.textContent = category.name || '未分类';
+
+        const count = document.createElement('span');
+        count.className = 'count';
+        count.textContent = sites.length;
+
+        const rule = document.createElement('span');
+        rule.className = 'rule';
+
+        head.append(icon, title, count, rule);
+
+        const grid = document.createElement('div');
+        grid.className = 'grid';
+        sites.forEach((site) => grid.append(buildCard(site, category.color || '#4f46e5')));
+
+        section.append(head, grid);
+        return section;
+      }
+
+      function renderChips() {
+        chipsEl.replaceChildren();
+        const all = document.createElement('button');
+        all.type = 'button';
+        all.className = 'chip' + (activeCat === 'all' ? ' active' : '');
+        all.dataset.cat = 'all';
+        all.textContent = '全部';
+        const allNum = document.createElement('span');
+        allNum.className = 'num';
+        allNum.textContent = data.categories.reduce((n, c) => n + (c.sites ? c.sites.length : 0), 0);
+        all.append(allNum);
+        chipsEl.append(all);
+
+        data.categories.forEach((category) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'chip' + (activeCat === category.id ? ' active' : '');
+          chip.dataset.cat = category.id;
+          chip.textContent = category.name || '未分类';
+          const num = document.createElement('span');
+          num.className = 'num';
+          num.textContent = (category.sites || []).length;
+          chip.append(num);
+          chipsEl.append(chip);
+        });
+      }
+
+      function renderSites() {
+        const fragment = document.createDocumentFragment();
+        let visible = 0;
+        let visibleCats = 0;
+
+        data.categories.forEach((category) => {
+          const sites = (category.sites || []).filter((site) =>
+            (activeCat === 'all' || activeCat === category.id) && matches(site)
+          );
+          if (!sites.length) return;
+          visible += sites.length;
+          visibleCats += 1;
+          fragment.append(buildSection(category, sites));
         });
 
-        loading = false;
-        loadingTip.style.display = 'none';
-    }
-
-    // Infinite scroll
-    window.addEventListener('scroll', () => {
-        if (loading) return;
-        if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 200) {
-            loadBatch();
+        if (!visible) {
+          const empty = document.createElement('div');
+          empty.className = 'empty';
+          const big = document.createElement('div');
+          big.className = 'big';
+          big.textContent = '⌕';
+          const text = document.createElement('p');
+          text.textContent = '没有找到匹配的网站，换个关键词试试';
+          empty.append(big, text);
+          fragment.append(empty);
         }
-    });
 
-    // Lightbox
-    function openLightbox(url) {
-        lightboxImg.src = url;
-        lightbox.classList.add('active');
-        document.body.style.overflow = 'hidden';
-    }
+        contentEl.replaceChildren(fragment);
+        $('site-count').textContent = visible;
+        $('cat-count').textContent = visibleCats;
+      }
 
-    function closeLightbox() {
-        lightbox.classList.remove('active');
-        document.body.style.overflow = '';
-    }
+      chipsEl.addEventListener('click', (event) => {
+        const chip = event.target.closest('.chip');
+        if (!chip) return;
+        activeCat = chip.dataset.cat;
+        chipsEl.querySelectorAll('.chip').forEach((el) =>
+          el.classList.toggle('active', el === chip)
+        );
+        renderSites();
+      });
 
-    lightboxClose.addEventListener('click', closeLightbox);
-    lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+      searchEl.addEventListener('input', () => {
+        query = searchEl.value.trim().toLowerCase();
+        clearBtn.hidden = !searchEl.value;
+        kbdEl.hidden = !!searchEl.value;
+        renderSites();
+      });
 
-    let touchStartY = 0;
-    lightbox.addEventListener('touchstart', (e) => { touchStartY = e.touches[0].clientY; }, { passive: true });
-    lightbox.addEventListener('touchend', (e) => {
-        if (Math.abs(e.changedTouches[0].clientY - touchStartY) > 80) closeLightbox();
-    });
+      clearBtn.addEventListener('click', () => {
+        searchEl.value = '';
+        query = '';
+        clearBtn.hidden = true;
+        kbdEl.hidden = false;
+        searchEl.focus();
+        renderSites();
+      });
 
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === '/' && document.activeElement !== searchEl) {
+          event.preventDefault();
+          searchEl.focus();
+        } else if (event.key === 'Escape' && document.activeElement === searchEl) {
+          clearBtn.click();
+          searchEl.blur();
+        }
+      });
 
-    // Initial load
-    loadBatch();
-</script>
-
+      loadData().then((json) => {
+        data = json;
+        document.title = json.title || '网站导航';
+        renderChips();
+        renderSites();
+      });
+    })();
+  </script>
 </body>
 </html>
