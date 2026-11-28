@@ -507,11 +507,8 @@
         }
 
         .todo-item {
-            display: grid;
-            grid-template-columns: auto minmax(0, 1fr);
-            align-items: start;
-            gap: 14px;
-            padding: 16px 18px;
+            position: relative;
+            overflow: hidden;
             border: 1px solid var(--border);
             border-radius: var(--r-md);
             background: var(--surface);
@@ -524,6 +521,21 @@
             box-shadow: var(--shadow-sm);
             transform: translateY(-1px);
         }
+
+        /* 可滑动的内容层：编辑/删除按钮藏在它右侧，左滑后露出 */
+        .todo-slide {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            align-items: start;
+            gap: 14px;
+            padding: 16px 140px 16px 18px;
+            background: var(--surface);
+            position: relative;
+            z-index: 1;
+            transition: transform 0.28s var(--ease);
+        }
+
+        .todo-item.completed .todo-slide { background: var(--surface-2); }
 
         .todo-checkbox {
             appearance: none;
@@ -581,8 +593,6 @@
             color: var(--text);
         }
 
-        .todo-item.completed { background: var(--surface-2); }
-
         .todo-item.completed .todo-text {
             color: var(--muted);
             text-decoration: line-through;
@@ -612,9 +622,15 @@
         .priority-low { background: var(--low-bg); color: var(--low-fg); }
 
         .todo-actions {
+            position: absolute;
+            top: 0;
+            right: 0;
+            height: 100%;
             display: flex;
-            gap: 4px;
-            margin-left: auto;
+            align-items: center;
+            gap: 6px;
+            padding: 0 14px;
+            z-index: 0;
         }
 
         .action-btn,
@@ -724,13 +740,26 @@
             .input-actions { grid-template-columns: 1fr; }
             .primary-btn { width: 100%; }
             .list-toolbar,
-            .list-actions,
-            .todo-head { align-items: stretch; flex-direction: column; }
+            .list-actions { align-items: stretch; flex-direction: column; }
             .filters { width: 100%; }
             .filter-btn { flex: 1; padding: 0 8px; }
-            .todo-actions { margin-left: 0; }
+
+            /* 手机端：内容铺满卡片，操作按钮左滑后才露出 */
+            .todo-slide { padding: 16px 18px; }
+            .todo-actions {
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.2s;
+            }
+            .todo-item.swiped .todo-slide {
+                transform: translateX(-132px);
+            }
+            .todo-item.swiped .todo-actions {
+                opacity: 1;
+                pointer-events: auto;
+            }
             .action-btn,
-            .delete-btn { flex: 1; }
+            .delete-btn { min-width: 58px; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -982,6 +1011,10 @@
     }
 
     function renderList(tasks) {
+        // 列表重建后旧节点失效，清除左滑展开状态
+        swipedItem = null;
+        swipeItem = null;
+
         if (!tasks.length) {
             const emptyTextMap = {
                 all: '还没有任务，先添加一个吧。',
@@ -995,32 +1028,34 @@
         todoList.innerHTML = tasks.map(task => {
             const isEditing = state.editingId === task.id;
             return `
-                <div class="todo-item ${task.completed ? 'completed' : ''}">
-                    <input
-                        class="todo-checkbox"
-                        type="checkbox"
-                        ${task.completed ? 'checked' : ''}
-                        aria-label="切换任务状态"
-                        data-action="toggle"
-                        data-id="${task.id}"
-                    >
-                    <div class="todo-main">
-                        <div class="todo-head">
-                            <span class="priority-badge priority-${task.priority}">${getPriorityLabel(task.priority)}</span>
-                            <div class="todo-actions">
-                                <button class="action-btn" data-action="edit" data-id="${task.id}">编辑</button>
-                                <button class="delete-btn" data-action="delete" data-id="${task.id}">删除</button>
+                <div class="todo-item ${task.completed ? 'completed' : ''}" data-id="${task.id}">
+                    <div class="todo-slide">
+                        <input
+                            class="todo-checkbox"
+                            type="checkbox"
+                            ${task.completed ? 'checked' : ''}
+                            aria-label="切换任务状态"
+                            data-action="toggle"
+                            data-id="${task.id}"
+                        >
+                        <div class="todo-main">
+                            <div class="todo-head">
+                                <span class="priority-badge priority-${task.priority}">${getPriorityLabel(task.priority)}</span>
                             </div>
+                            ${isEditing ? `
+                                <div class="edit-row">
+                                    <input class="edit-input" type="text" value="${escapeHtml(task.text)}" data-edit-id="${task.id}">
+                                    <button class="action-btn mini-btn" data-action="save" data-id="${task.id}">保存</button>
+                                    <button class="secondary-btn mini-btn" data-action="cancel" data-id="${task.id}">取消</button>
+                                </div>
+                            ` : `
+                                <div class="todo-text">${escapeHtml(task.text)}</div>
+                            `}
                         </div>
-                        ${isEditing ? `
-                            <div class="edit-row">
-                                <input class="edit-input" type="text" value="${escapeHtml(task.text)}" data-edit-id="${task.id}">
-                                <button class="action-btn mini-btn" data-action="save" data-id="${task.id}">保存</button>
-                                <button class="secondary-btn mini-btn" data-action="cancel" data-id="${task.id}">取消</button>
-                            </div>
-                        ` : `
-                            <div class="todo-text">${escapeHtml(task.text)}</div>
-                        `}
+                    </div>
+                    <div class="todo-actions">
+                        <button class="action-btn" data-action="edit" data-id="${task.id}">编辑</button>
+                        <button class="delete-btn" data-action="delete" data-id="${task.id}">删除</button>
                     </div>
                 </div>
             `;
@@ -1099,7 +1134,72 @@
         }
     });
 
+    /* --- 手机端：左滑任务卡片露出编辑/删除按钮 --- */
+    const SWIPE_THRESHOLD = 60; // 判定为“展开”的最小滑动距离
+    let swipeStartX = 0;
+    let swipeStartY = 0;
+    let swipeCurrentX = 0;
+    let swipeItem = null;      // 当前正在滑动的卡片
+    let swipedItem = null;     // 当前处于展开状态的卡片
+
+    function closeSwipedItem() {
+        if (swipedItem) {
+            swipedItem.classList.remove('swiped');
+            swipedItem = null;
+        }
+    }
+
+    todoList.addEventListener('touchstart', event => {
+        const item = event.target.closest('.todo-item');
+        if (!item) return;
+        swipeStartX = event.touches[0].clientX;
+        swipeStartY = event.touches[0].clientY;
+        swipeCurrentX = 0;
+        swipeItem = item;
+    }, { passive: true });
+
+    todoList.addEventListener('touchmove', event => {
+        if (!swipeItem) return;
+        const deltaX = event.touches[0].clientX - swipeStartX;
+        const deltaY = event.touches[0].clientY - swipeStartY;
+
+        // 仅响应横向滑动，且方向为向左
+        if (Math.abs(deltaY) > Math.abs(deltaX)) return;
+        if (deltaX > 0 && !swipedItem) return;
+
+        const base = swipedItem === swipeItem ? -132 : 0;
+        swipeCurrentX = Math.max(-132, Math.min(0, base + deltaX));
+        const slide = swipeItem.querySelector('.todo-slide');
+        if (slide) {
+            slide.style.transition = 'none';
+            slide.style.transform = `translateX(${swipeCurrentX}px)`;
+        }
+    }, { passive: true });
+
+    todoList.addEventListener('touchend', () => {
+        if (!swipeItem) return;
+        const slide = swipeItem.querySelector('.todo-slide');
+        if (slide) slide.style.transition = '';
+
+        if (swipeCurrentX <= -SWIPE_THRESHOLD) {
+            closeSwipedItem();
+            // 清掉手势中的内联位移，让 CSS 的吸附位置接管
+            if (slide) slide.style.transform = '';
+            swipeItem.classList.add('swiped');
+            swipedItem = swipeItem;
+        } else if (slide) {
+            slide.style.transform = '';
+            if (swipedItem === swipeItem) swipedItem = null;
+        }
+        swipeItem = null;
+    });
+
     todoList.addEventListener('click', event => {
+        // 点击卡片空白区域时收起已展开的操作按钮
+        if (swipedItem && !event.target.closest('.todo-actions')) {
+            closeSwipedItem();
+        }
+
         const target = event.target.closest('[data-action]');
         if (!target) {
             return;
